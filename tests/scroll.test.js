@@ -588,6 +588,58 @@ describe('List.Scroll', () => {
       expect(scrollbar).not.toBeVisible();
     });
 
+    it('uses the custom hide delay for both scrollbars and resets it on activity', async () => {
+      const delay = 500;
+      const { container } = genList({
+        itemHeight: 20,
+        height: 100,
+        data: genData(100),
+        scrollWidth: 800,
+        scrollBarHideDelay: delay,
+      });
+      const scrollbars = Array.from(container.querySelectorAll('.rc-virtual-list-scrollbar'));
+      expect(scrollbars).toHaveLength(2);
+      expect(container.firstElementChild).not.toHaveAttribute('scrollbarhidedelay');
+
+      const wait = (ms) =>
+        act(async () => {
+          jest.advanceTimersByTime(ms);
+        });
+
+      await wait(delay - 1);
+      scrollbars.forEach((scrollbar) => expect(scrollbar).toBeVisible());
+      fireEvent.scroll(getHolder(container), { target: { scrollTop: 100 } });
+      fireEvent.mouseMove(container.querySelector('.rc-virtual-list-scrollbar-horizontal'));
+      await wait(delay - 1);
+      scrollbars.forEach((scrollbar) => expect(scrollbar).toBeVisible());
+      await wait(1);
+      scrollbars.forEach((scrollbar) => expect(scrollbar).not.toBeVisible());
+    });
+
+    it('uses an updated delay and gives explicit visibility precedence', async () => {
+      const options = { itemHeight: 20, height: 100, data: genData(100) };
+      const { container, rerender } = render(genNode({ ...options, scrollBarHideDelay: 500 }));
+      const scrollbar = container.querySelector('.rc-virtual-list-scrollbar');
+      const wait = (ms) =>
+        act(async () => {
+          jest.advanceTimersByTime(ms);
+        });
+
+      await wait(300);
+      rerender(genNode({ ...options, scrollBarHideDelay: 200 }));
+      await wait(199);
+      expect(scrollbar).toBeVisible();
+      await wait(1);
+      expect(scrollbar).not.toBeVisible();
+
+      rerender(genNode({ ...options, scrollBarHideDelay: 200, showScrollBar: true }));
+      await wait(200);
+      expect(scrollbar).toBeVisible();
+      rerender(genNode({ ...options, scrollBarHideDelay: 200, showScrollBar: false }));
+      fireEvent.mouseMove(scrollbar);
+      expect(scrollbar).not.toBeVisible();
+    });
+
     describe('not show scrollbar when disabled virtual', () => {
       [
         { name: '!virtual', props: { virtual: false } },

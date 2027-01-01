@@ -60,18 +60,20 @@ Then open `http://localhost:8000`.
 
 ### List
 
-| Prop       | Description                                                                                                            | Type                                   | Default |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ------- |
-| children   | Render function for each item. The third argument contains measuring props used by legacy browser compatibility paths. | `(item, index, props) => ReactElement` | -       |
-| component  | Custom list container element.                                                                                         | `string` \| `ComponentType`            | `div`   |
-| data       | Items rendered by the virtual list.                                                                                    | `T[]`                                  | -       |
-| fullHeight | Whether the holder should keep full height.                                                                            | `boolean`                              | `true`  |
-| height     | Visible list height.                                                                                                   | `number`                               | -       |
-| itemHeight | Minimum item height used to calculate the virtual range.                                                               | `number`                               | -       |
-| itemKey    | Key field or key getter for items.                                                                                     | `string` \| `(item) => React.Key`      | -       |
-| onScroll   | Called when the list scrolls.                                                                                          | `React.UIEventHandler<HTMLElement>`    | -       |
-| styles     | Custom scrollbar part styles.                                                                                          | `object`                               | -       |
-| virtual    | Enable virtual rendering.                                                                                              | `boolean`                              | `true`  |
+| Prop               | Description                                                                                                            | Type                                   | Default      |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------- | ------------ |
+| children           | Render function for each item. The third argument contains measuring props used by legacy browser compatibility paths. | `(item, index, props) => ReactElement` | -            |
+| component          | Custom list container element.                                                                                         | `string` \| `ComponentType`            | `div`        |
+| data               | Items rendered by the virtual list.                                                                                    | `T[]`                                  | -            |
+| fullHeight         | Whether the holder should keep full height.                                                                            | `boolean`                              | `true`       |
+| height             | Visible list height.                                                                                                   | `number`                               | -            |
+| itemHeight         | Minimum item height used to calculate the virtual range.                                                               | `number`                               | -            |
+| itemKey            | Key field or key getter for items.                                                                                     | `string` \| `(item) => React.Key`      | -            |
+| onScroll           | Called when the list scrolls.                                                                                          | `React.UIEventHandler<HTMLElement>`    | -            |
+| showScrollBar      | Set to `true` to keep available scrollbars visible, `false` to hide them, or `'optional'` to auto-hide.                | `boolean \| 'optional'`                | `'optional'` |
+| scrollBarHideDelay | Idle time in milliseconds before optional scrollbars hide. Applies to both axes.                                       | `number`                               | `3000`       |
+| styles             | Custom scrollbar part styles.                                                                                          | `object`                               | -            |
+| virtual            | Enable virtual rendering.                                                                                              | `boolean`                              | `true`       |
 
 ## Development
 

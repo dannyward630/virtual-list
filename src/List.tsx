@@ -75,6 +75,8 @@ export interface ListProps<T> extends Omit<React.HTMLAttributes<any>, 'children'
     verticalScrollBarThumb?: React.CSSProperties;
   };
   showScrollBar?: boolean | 'optional';
+  /** Delay in milliseconds before an optional scrollbar hides. Defaults to 3000. */
+  scrollBarHideDelay?: number;
   onScroll?: React.UIEventHandler<HTMLElement>;
 
   /**
@@ -115,6 +117,7 @@ export function RawList<T>(props: ListProps<T>, ref: React.Ref<ListRef>) {
     extraRender,
     styles,
     showScrollBar = 'optional',
+    scrollBarHideDelay,
     ...restProps
   } = props;
 
@@ -660,6 +663,7 @@ export function RawList<T>(props: ListProps<T>, ref: React.Ref<ListRef>) {
           style={styles?.verticalScrollBar}
           thumbStyle={styles?.verticalScrollBarThumb}
           showScrollBar={showScrollBar}
+          scrollBarHideDelay={scrollBarHideDelay}
         />
       )}
 
@@ -679,6 +683,7 @@ export function RawList<T>(props: ListProps<T>, ref: React.Ref<ListRef>) {
           style={styles?.horizontalScrollBar}
           thumbStyle={styles?.horizontalScrollBarThumb}
           showScrollBar={showScrollBar}
+          scrollBarHideDelay={scrollBarHideDelay}
         />
       )}
     </div>

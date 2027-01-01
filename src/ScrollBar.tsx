@@ -3,6 +3,9 @@ import { raf, useEvent } from '@rc-component/util';
 import * as React from 'react';
 import { getPageXY } from './hooks/useScrollDrag';
 
+const DEFAULT_HIDE_DELAY = 3000;
+const MAX_HIDE_DELAY = 2 ** 31 - 1;
+
 export type ScrollBarDirectionType = 'ltr' | 'rtl';
 
 export interface ScrollBarProps {
@@ -19,6 +22,7 @@ export interface ScrollBarProps {
   spinSize: number;
   containerSize: number;
   showScrollBar?: boolean | 'optional';
+  scrollBarHideDelay?: number;
 }
 
 export interface ScrollBarRef {
@@ -59,6 +63,7 @@ const ScrollBar = React.forwardRef<ScrollBarRef, ScrollBarProps>((props, ref) =>
     style,
     thumbStyle: propsThumbStyle,
     showScrollBar,
+    scrollBarHideDelay = DEFAULT_HIDE_DELAY,
   } = props;
 
   const [dragging, setDragging] = React.useState(false);
@@ -72,23 +77,29 @@ const ScrollBar = React.forwardRef<ScrollBarRef, ScrollBarProps>((props, ref) =>
   const thumbRef = React.useRef<HTMLDivElement>(null);
 
   // ======================= Visible ========================
-  const [visible, setVisible] = React.useState(showScrollBar);
+  const [autoVisible, setAutoVisible] = React.useState(!!showScrollBar);
+  const hasFixedVisibility = typeof showScrollBar === 'boolean';
+  const visible = hasFixedVisibility ? showScrollBar : autoVisible;
+  const hideDelay =
+    Number.isFinite(scrollBarHideDelay) && scrollBarHideDelay >= 0
+      ? Math.min(scrollBarHideDelay, MAX_HIDE_DELAY)
+      : DEFAULT_HIDE_DELAY;
   const visibleRef = React.useRef(false);
   const visibleTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  const delayHidden = () => {
-    if (showScrollBar === true || showScrollBar === false) return;
+  const delayHidden = useEvent(() => {
+    if (hasFixedVisibility) return;
     clearTimeout(visibleTimeoutRef.current);
     // Setting `true` again on every scroll would still make React schedule an update.
     if (!visibleRef.current) {
       visibleRef.current = true;
-      setVisible(true);
+      setAutoVisible(true);
     }
     visibleTimeoutRef.current = setTimeout(() => {
       visibleRef.current = false;
-      setVisible(false);
-    }, 3000);
-  };
+      setAutoVisible(false);
+    }, hideDelay);
+  });
 
   // ======================== Range =========================
   const enableScrollRange = scrollRange - containerSize || 0;
@@ -140,10 +151,7 @@ const ScrollBar = React.forwardRef<ScrollBarRef, ScrollBarProps>((props, ref) =>
       nextTop = pagePosition - rect.top - spinSize / 2;
     }
 
-    onScroll(
-      getScrollOffsetByThumbTop(nextTop, enableScrollRange, enableOffsetRange),
-      horizontal,
-    );
+    onScroll(getScrollOffsetByThumbTop(nextTop, enableScrollRange, enableOffsetRange), horizontal);
   };
 
   const onContainerMouseDown: React.MouseEventHandler = (e) => {
@@ -269,7 +277,7 @@ const ScrollBar = React.forwardRef<ScrollBarRef, ScrollBarProps>((props, ref) =>
     return () => {
       clearTimeout(visibleTimeoutRef.current);
     };
-  }, [scrollOffset]);
+  }, [scrollOffset, hasFixedVisibility, hideDelay, delayHidden]);
 
   // ====================== Imperative ======================
   React.useImperativeHandle(ref, () => ({
